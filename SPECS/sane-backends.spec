@@ -37,7 +37,7 @@
 Summary: Scanner access software
 Name: sane-backends
 Version: 1.0.24
-Release: 9%{?dist}
+Release: 11%{?dist}
 # lib/ is LGPLv2+, backends are GPLv2+ with exceptions
 # Tools are GPLv2+, docs are public domain
 # see LICENSE for details
@@ -75,6 +75,10 @@ Patch5: sane-backends-1.0.24-pixma_bjnp-crash.patch
 Patch6: sane-backends-1.0.24-static-code-check.patch
 # Upstream commit 758731489d0d58bab6e4b70db9556038c9f4bb67
 Patch7: sane-backends-1.0.24-scsi-permissions.patch
+# Upstream commit 56398ead607d8bcb9deef7ca3f4d7f78478f1b4c
+# Upstream commit 1207ce5a40664c04b934bd0a6babbc1575361356
+# Upstream commit 014b45d920f1fb630e1a31bb01f1da02ea2a6a87
+Patch8: sane-backends-1.0.24-usb3-xhci.patch
 
 URL: http://www.sane-project.org
 
@@ -191,6 +195,7 @@ This package contains backend drivers to access digital cameras through SANE.
 %patch5 -p1 -b .pixma_bjnp-crash
 %patch6 -p1 -b .static-code-check
 %patch7 -p1 -b .scsi-permissions
+%patch8 -p1 -b .usb3-xhci
 
 %build
 CFLAGS="%optflags -fno-strict-aliasing"
@@ -312,6 +317,12 @@ udevadm hwdb --update >/dev/null 2>&1 || :
 %{_libdir}/sane/*gphoto2.so*
 
 %changelog
+* Tue Oct 10 2017 Zdenek Dohnal <zdohnal@redhat.com> - 1.0.24-11
+- 1500219 - rebuild against new libgphoto2
+
+* Mon Sep 25 2017 Zdenek Dohnal <zdohnal@redhat.com> - 1.0.24-10
+- 1458903 - [Patch] Lack of USB3 xhci patch makes SANE quite unusable with USB3 hardware
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.0.24-9
 - Mass rebuild 2014-01-24
 
