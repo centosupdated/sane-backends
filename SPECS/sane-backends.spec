@@ -33,7 +33,7 @@
 Summary: Scanner access software
 Name: sane-backends
 Version: 1.0.27
-Release: 19%{?dist}
+Release: 22%{?dist}
 # lib/ is LGPLv2+, backends are GPLv2+ with exceptions
 # Tools are GPLv2+, docs are public domain
 # see LICENSE for details
@@ -59,6 +59,10 @@ Patch3: sane-backends-saned-manpage.patch
 Patch4: sane-backends-canon-lide-100.patch
 # Revert samsung patch from upstream (upstream tracker https://alioth.debian.org/tracker/index.php?func=detail&aid=315876&group_id=30186&atid=410366)
 Patch5: sane-backends-revert-samsung-patch.patch
+# 1852468, 1852467, 1852466, 1852465 - prevent buffer overflow in esci2_img
+Patch6: 0001-epsonds-Prevent-possible-buffer-overflow-when-readin.patch
+# 1852663, 1848097 - NULL pointer dereference in sanei_epson_net_read function
+Patch7: 0001-epson2-Rewrite-network-I-O.patch
 
 URL: http://www.sane-project.org
 
@@ -89,6 +93,10 @@ Requires: sane-backends-libs%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
 Obsoletes: sane-backends < 1.0.25-3
 Conflicts: sane-backends < 1.0.25-3
 %endif
+
+# fix for 1852668, 1852667, 1852666, 1852665 - autodiscovery is not supported in epsonds
+# backend, so disable it during post scriptlet (grep and sed are needed for the scriptlet)
+Requires: grep, sed
 
 %description
 Scanner Access Now Easy (SANE) is a universal scanner interface.  The
@@ -194,6 +202,8 @@ access image acquisition devices available on the local host.
 %patch3 -p1 -b .saned-manpage
 %patch4 -p1 -b .canon-lide-100
 %patch5 -p1 -b .revert-samsung-patch
+%patch6 -p1 -b .prevent-buffer-overflow
+%patch7 -p1 -b .rework-epsonds-io
 
 %build
 CFLAGS="%optflags -fno-strict-aliasing"
@@ -272,6 +282,14 @@ install -m 644 saned@.service %{buildroot}%{_unitdir}
 
 %post
 udevadm hwdb --update >/dev/null 2>&1 || :
+
+# check if there is autodiscovery enabled in epsonds.conf
+autodiscovery=`%{_bindir}/grep -E '^[[:space:]]*net[[:space:]]*autodiscovery' /etc/sane.d/epsonds.conf`
+if [ -n "$autodiscovery" ]
+then
+  # comment out 'net autodiscovery' if it is not commented out
+  %{_bindir}/sed -i 's,^[[:space:]]*net[[:space:]]*autodiscovery,#net autodiscovery,g' /etc/sane.d/epsonds.conf
+fi
 
 %postun
 udevadm hwdb --update >/dev/null 2>&1 || :
@@ -355,6 +373,16 @@ exit 0
 %{_unitdir}/saned@.service
 
 %changelog
+* Tue Sep 08 2020 Zdenek Dohnal <zdohnal@redhat.com> - 1.0.27-22
+- related 1852663 - needed to rebuild due infrastructure error
+
+* Thu Sep 03 2020 Zdenek Dohnal <zdohnal@redhat.com> - 1.0.27-21
+- 1852663, 1848097 - NULL pointer dereference in sanei_epson_net_read function
+
+* Wed Jul 01 2020 Zdenek Dohnal <zdohnal@redhat.com> - 1.0.27-20
+- 1852468, 1852467, 1852466, 1852465 - prevent buffer overflow in esci2_img
+- 1852668, 1852667, 1852666, 1852665 - disable autodiscovery for epsonds backend
+
 * Tue Jul 24 2018 Zdenek Dohnal <zdohnal@redhat.com> - 1.0.27-19
 - corrected license
 
