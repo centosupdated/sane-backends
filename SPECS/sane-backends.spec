@@ -33,7 +33,7 @@
 Summary: Scanner access software
 Name: sane-backends
 Version: 1.0.27
-Release: 19%{?dist}.1
+Release: 22%{?dist}
 # lib/ is LGPLv2+, backends are GPLv2+ with exceptions
 # Tools are GPLv2+, docs are public domain
 # see LICENSE for details
@@ -61,6 +61,8 @@ Patch4: sane-backends-canon-lide-100.patch
 Patch5: sane-backends-revert-samsung-patch.patch
 # 1852468, 1852467, 1852466, 1852465 - prevent buffer overflow in esci2_img
 Patch6: 0001-epsonds-Prevent-possible-buffer-overflow-when-readin.patch
+# 1852663, 1848097 - NULL pointer dereference in sanei_epson_net_read function
+Patch7: 0001-epson2-Rewrite-network-I-O.patch
 
 URL: http://www.sane-project.org
 
@@ -201,6 +203,7 @@ access image acquisition devices available on the local host.
 %patch4 -p1 -b .canon-lide-100
 %patch5 -p1 -b .revert-samsung-patch
 %patch6 -p1 -b .prevent-buffer-overflow
+%patch7 -p1 -b .rework-epsonds-io
 
 %build
 CFLAGS="%optflags -fno-strict-aliasing"
@@ -370,7 +373,13 @@ exit 0
 %{_unitdir}/saned@.service
 
 %changelog
-* Wed Jul 01 2020 Zdenek Dohnal <zdohnal@redhat.com> - 1.0.27-19.1
+* Tue Sep 08 2020 Zdenek Dohnal <zdohnal@redhat.com> - 1.0.27-22
+- related 1852663 - needed to rebuild due infrastructure error
+
+* Thu Sep 03 2020 Zdenek Dohnal <zdohnal@redhat.com> - 1.0.27-21
+- 1852663, 1848097 - NULL pointer dereference in sanei_epson_net_read function
+
+* Wed Jul 01 2020 Zdenek Dohnal <zdohnal@redhat.com> - 1.0.27-20
 - 1852468, 1852467, 1852466, 1852465 - prevent buffer overflow in esci2_img
 - 1852668, 1852667, 1852666, 1852665 - disable autodiscovery for epsonds backend
 
